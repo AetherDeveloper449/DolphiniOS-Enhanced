@@ -263,9 +263,18 @@ typedef NS_ENUM(NSInteger, DOLSoftwareListDocumentPickerType) {
     [actions addObject:deleteAction];
 
     
-    [actions addObject:[UIAction actionWithTitle:DOLCoreLocalizedString(@"Set as Default ISO") image:[UIImage systemImageNamed:@"star"] identifier:nil handler:^(UIAction*) {
-      Config::SetBase(Config::MAIN_DEFAULT_ISO, gameFileWrapper.gameFile->GetFilePath());
-    }]];
+    const bool isDefaultISO =
+        Config::Get(Config::MAIN_DEFAULT_ISO) == gameFileWrapper.gameFile->GetFilePath();
+
+    if (isDefaultISO) {
+      [actions addObject:[UIAction actionWithTitle:DOLCoreLocalizedString(@"Clear Default ISO") image:[UIImage systemImageNamed:@"star.slash"] identifier:nil handler:^(UIAction*) {
+        Config::SetBase(Config::MAIN_DEFAULT_ISO, "");
+      }]];
+    } else {
+      [actions addObject:[UIAction actionWithTitle:DOLCoreLocalizedString(@"Set as Default ISO") image:[UIImage systemImageNamed:@"star"] identifier:nil handler:^(UIAction*) {
+        Config::SetBase(Config::MAIN_DEFAULT_ISO, gameFileWrapper.gameFile->GetFilePath());
+      }]];
+    }
     
     NSString* gameName = CppToFoundationString(gameFileWrapper.gameFile->GetName(UICommon::GameFile::Variant::LongAndPossiblyCustom));
     
