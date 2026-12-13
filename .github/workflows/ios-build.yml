@@ -62,7 +62,7 @@ jobs:
             -sdk iphoneos \
             -destination "generic/platform=iOS" \
             DOL_PBID_ORGANIZATION_IDENTIFIER="com.aetherdeveloper" \
-            DOL_BUILD_SOURCE="development" \
+            DOL_BUILD_SOURCE="unofficial" \
             DOL_APP_ICON_ASSET_NAME="AppIcon" \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO
