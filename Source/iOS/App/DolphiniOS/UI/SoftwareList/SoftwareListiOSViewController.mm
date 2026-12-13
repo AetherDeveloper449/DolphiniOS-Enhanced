@@ -6,6 +6,7 @@
 #import <UniformTypeIdentifiers/UniformTypeIdentifiers.h>
 
 #import "Common/CommonPaths.h"
+#import "Common/Config/Config.h"
 #import "Common/FileUtil.h"
 
 #import "Core/CommonTitles.h"
@@ -260,6 +261,11 @@ typedef NS_ENUM(NSInteger, DOLSoftwareListDocumentPickerType) {
     [deleteAction setAttributes:UIMenuElementAttributesDestructive];
     
     [actions addObject:deleteAction];
+
+    
+    [actions addObject:[UIAction actionWithTitle:DOLCoreLocalizedString(@"Set as Default ISO") image:[UIImage systemImageNamed:@"star"] identifier:nil handler:^(UIAction*) {
+      Config::SetBase(Config::MAIN_DEFAULT_ISO, gameFileWrapper.gameFile->GetFilePath());
+    }]];
     
     NSString* gameName = CppToFoundationString(gameFileWrapper.gameFile->GetName(UICommon::GameFile::Variant::LongAndPossiblyCustom));
     
