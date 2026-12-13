@@ -7,6 +7,7 @@
 #import <FirebaseCrashlytics/FirebaseCrashlytics.h>
 
 #import "Core/Config/MainSettings.h"
+#import "Core/DolphinAnalytics.h"
 
 @interface AnalyticsNoticeViewController ()
 
@@ -21,6 +22,8 @@
 - (void)HandleResponse:(bool)response {
   Config::SetBaseOrCurrent(Config::MAIN_ANALYTICS_PERMISSION_ASKED, true);
   Config::SetBaseOrCurrent(Config::MAIN_ANALYTICS_ENABLED, response);
+  Config::Save();
+  DolphinAnalytics::Instance().ReloadConfig();
   
   [FIRAnalytics setAnalyticsCollectionEnabled:response];
   [[FIRCrashlytics crashlytics] setCrashlyticsCollectionEnabled:response];
