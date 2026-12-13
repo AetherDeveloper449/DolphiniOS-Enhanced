@@ -22,10 +22,6 @@
 }
 
 - (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary<UIApplicationLaunchOptionsKey,id>*)launchOptions {
-  if ([VersionManager shared].appVersion.source != DOLBuildSourceOfficial) {
-    return true;
-  }
-  
   [FIRApp configure];
   
   bool analyticsEnabled;
@@ -61,6 +57,7 @@
 
 - (void)didFinishAnalyticsNoticeWithResult:(BOOL)result sender:(id)sender {
   if (result) {
+    _shouldSendInitialEvent = YES;
     [self sendInitialAnalyticsEvents];
   }
 }
