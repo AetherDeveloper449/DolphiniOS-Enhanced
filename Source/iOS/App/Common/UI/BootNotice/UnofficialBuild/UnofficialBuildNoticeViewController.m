@@ -15,6 +15,7 @@
 }
 
 - (IBAction)okPressed:(id)sender {
+  [[NSUserDefaults standardUserDefaults] setBool:YES forKey:@"unofficial_build_notice_shown"];
   [self.navigationController popViewControllerAnimated:true];
 }
 
