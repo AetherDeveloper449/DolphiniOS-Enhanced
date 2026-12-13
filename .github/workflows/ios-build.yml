@@ -34,7 +34,15 @@ jobs:
 
       - name: Install build tools
         run: |
-          brew install cmake ninja bartycrouch
+          brew install cmake ninja bartycrouch librsvg
+
+      - name: Generate App Store icon PNG
+        run: |
+          set -e
+          ICON_DIR="Source/iOS/App/DolphiniOS/Assets.xcassets/AppIcon.appiconset"
+          rsvg-convert -w 1024 -h 1024 "$ICON_DIR/DolphiniOS-AppIcon-Blue.svg" -o "$ICON_DIR/AppIcon.png"
+          file "$ICON_DIR/AppIcon.png"
+          test -s "$ICON_DIR/AppIcon.png"
 
       - name: Install Python build dependency
         run: |
