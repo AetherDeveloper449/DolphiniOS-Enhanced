@@ -1,0 +1,78 @@
+name: DolphiniOS iOS Build
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - master
+    paths:
+      - "Source/**"
+      - ".github/workflows/ios-build.yml"
+      - ".gitmodules"
+
+permissions:
+  contents: read
+
+jobs:
+  build-ios:
+    name: Build Non-Jailbroken IPA
+    runs-on: macos-15
+    timeout-minutes: 90
+
+    steps:
+      - name: Check out source and submodules
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: Show build environment
+        run: |
+          sw_vers
+          xcodebuild -version
+          xcodebuild -showsdks
+
+      - name: Install build tools
+        run: |
+          brew install cmake ninja bartycrouch
+
+      - name: Install Python build dependency
+        run: |
+          python3 -m venv .venv
+          .venv/bin/python -m pip install --upgrade pip
+          .venv/bin/python -m pip install polib
+          echo "${GITHUB_WORKSPACE}/.venv/bin" >> "$GITHUB_PATH"
+
+      - name: Archive Non-Jailbroken app
+        run: |
+          set -o pipefail
+          xcodebuild archive \
+            -project Source/iOS/App/DolphiniOS.xcodeproj \
+            -scheme "DiOS (NJB)" \
+            -configuration "Release (Non-Jailbroken)" \
+            -archivePath "$GITHUB_WORKSPACE/build/NonJailbroken.xcarchive" \
+            -sdk iphoneos \
+            -destination "generic/platform=iOS" \
+            DOL_PBID_ORGANIZATION_IDENTIFIER="com.aetherdeveloper" \
+            DOL_BUILD_SOURCE="development" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO
+
+      - name: Package unsigned IPA
+        run: |
+          set -e
+          APP_PATH="$GITHUB_WORKSPACE/build/NonJailbroken.xcarchive/Products/Applications/DolphiniOS.app"
+          test -d "$APP_PATH"
+          mkdir -p "$GITHUB_WORKSPACE/products/Payload"
+          cp -R "$APP_PATH" "$GITHUB_WORKSPACE/products/Payload/"
+          cd "$GITHUB_WORKSPACE/products"
+          zip -qry "DolphiniOS-NonJailbroken-unsigned.ipa" Payload
+          test -s "DolphiniOS-NonJailbroken-unsigned.ipa"
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: DolphiniOS-NonJailbroken-unsigned
+          path: products/DolphiniOS-NonJailbroken-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 14
