@@ -48,7 +48,10 @@
     [self importDefaultProfileForInputConfig:Wiimote::GetConfig()];
     
     Config::SetBase(Config::MAIN_GFX_BACKEND, "Metal");
-    
+  }
+  
+  // Show the notice once even when an existing installation is upgraded.
+  if (![userDefaults boolForKey:@"unofficial_build_notice_shown"]) {
     [[BootNoticeManager shared] enqueueViewController:[[UnofficialBuildNoticeViewController alloc] initWithNibName:@"UnofficialBuildNotice" bundle:nil]];
   }
   
